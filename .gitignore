@@ -1,44 +1,152 @@
+# ============================================
 # Python
+# ============================================
+# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
 .Python
-*.egg-info/
-dist/
+
+# Distribution / packaging
 build/
+dist/
+*.egg-info/
+*.egg
+pip-wheel-metadata/
+*.manifest
+*.spec
 
 # Virtual environments
 .venv/
 venv/
-env/
 ENV/
+env/
+pythonenv*
 
-# IDE
-.idea/
+# ============================================
+# Environment & Secrets (NEVER COMMIT!)
+# ============================================
+# 本地环境配置（包含敏感信息）
+.env
+.env.*
+!.env.example
+
+# 密钥和证书
+*.pem
+*.key
+*.crt
+secrets/
+secrets.json
+credentials.json
+
+# ============================================
+# IDE & Editors
+# ============================================
+# VS Code
 .vscode/
+*.code-workspace
+
+# PyCharm / IntelliJ
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Vim / Emacs
 *.swp
 *.swo
 *~
+.*.swp
+.*.swo
+*~
 
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# ============================================
+# Testing & Coverage
+# ============================================
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.hypothesis/
+.pytest_cache/
+coverage.xml
+*.cover
+*.py,cover
+
+# ============================================
 # macOS
+# ============================================
 .DS_Store
 .AppleDouble
 .LSOverride
+._*
+.Spotlight-V100
+.Trashes
+Icon?
 
-# Testing
-.pytest_cache/
-.coverage
-htmlcov/
-.tox/
-
-# Environment
-.env.local
-.env.*.local
-
+# ============================================
 # Logs
+# ============================================
 *.log
+logs/
+log/
+*.log.*
 
-# Docker
-# 不需要忽略，因为需要部署
-.env
+# ============================================
+# Temporary files
+# ============================================
+tmp/
+temp/
+.tmp/
+*.tmp
+*.bak
+*.backup
+*.orig
+
+# ============================================
+# Alfred Workflow (构建产物)
+# ============================================
+# 保留源码，但忽略可能的手动安装文件
+*.alfredworkflow
+!alfred-workflow/OCR-Screenshot.alfredworkflow
+
+# ============================================
+# Docker (保留配置，忽略本地数据)
+# ============================================
+# Docker 本地数据卷
+docker-volumes/
+*.volume
+
+# ============================================
+# Jupyter Notebook
+# ============================================
+.ipynb_checkpoints
+*.ipynb
+
+# ============================================
+# MyPy
+# ============================================
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# ============================================
+# Ruff
+# ============================================
+.ruff_cache/
+
+# ============================================
+# uv
+# ============================================
+# uv.lock 是否应该提交？
+# 对于应用程序建议提交，对于库不建议
+# 这里保留，因为我们是应用程序
+# uv.lock
