@@ -41,3 +41,4 @@ htmlcov/
 
 # Docker
 # 不需要忽略，因为需要部署
+.env
