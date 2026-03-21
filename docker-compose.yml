@@ -1,0 +1,78 @@
+version: "3.8"
+
+services:
+  ocr-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ocr-service:latest
+    container_name: ocr-service
+
+    # 端口映射
+    ports:
+      - "${OCR_SERVICE_PORT:-8000}:8000"
+
+    # 环境变量
+    env_file:
+      - .env
+    environment:
+      # 确保使用 .env 中配置的 OLLAMA_HOST
+      # macOS/Windows: host.docker.internal
+      # Linux: 宿主机的 IP 地址或 172.17.0.1
+      - OLLAMA_HOST=${OLLAMA_HOST:-host.docker.internal}
+      - OLLAMA_PORT=${OLLAMA_PORT:-11434}
+      - WEB_CONCURRENCY=${WEB_CONCURRENCY:-1}
+      - UVICORN_LIMIT_CONCURRENCY=${UVICORN_LIMIT_CONCURRENCY:-200}
+
+    # 资源限制（轻量级代理）
+    deploy:
+      resources:
+        limits:
+          # 内存限制：512MB 足够处理大量并发请求
+          memory: 512M
+          # CPU 限制：1.0 核（异步 I/O 密集型，不需要太多 CPU）
+          cpus: '1.0'
+        reservations:
+          # 预留资源确保稳定性
+          memory: 128M
+          cpus: '0.25'
+
+    # 重启策略
+    restart: unless-stopped
+
+    # 健康检查
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx; httpx.get('http://localhost:8000/health', timeout=5).raise_for_status()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+    # 网络配置说明：
+    # 1. 默认 bridge 网络：适合大多数情况，通过 host.docker.internal 访问宿主机（macOS/Windows）
+    # 2. host 网络模式：Linux 下可直接访问 localhost:11434，但会占用宿主机端口
+    # 3. 自定义网络：如果 Ollama 也在 Docker 中运行，使用同一网络
+    
+    # macOS/Windows 使用默认配置即可
+    # Linux 用户如果无法连接 Ollama，取消下面这行的注释：
+    # network_mode: host
+
+    networks:
+      - ocr-network
+
+    # 日志配置
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    # 标签
+    labels:
+      - "service=ocr"
+      - "env=production"
+
+networks:
+  ocr-network:
+    driver: bridge
+    name: ocr-network

@@ -1,0 +1,4 @@
+创建图标说明:
+建议使用 256x256 的 PNG 图标
+可以从 https://icons8.com 或 https://flaticon.com 下载 "camera" 或 "text recognition" 图标
+保存为 icon.png 放在此目录

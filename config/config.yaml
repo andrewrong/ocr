@@ -1,0 +1,27 @@
+service:
+  name: "ocr-service"
+  host: "0.0.0.0"
+  port: 8000
+  debug: false
+
+router:
+  default_strategy: "ollama"
+
+backends:
+  ollama:
+    enabled: true
+    host: "localhost"
+    port: 11434
+    model: "glm-ocr"
+    timeout: 60
+    keep_alive: "5m"
+
+  paddle:
+    enabled: false
+    use_gpu: false
+    lang: "ch_sim+eng"
+
+  tesseract:
+    enabled: false
+    lang: "chi_sim+eng"
+    psm: 6
