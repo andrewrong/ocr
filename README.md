@@ -9,6 +9,7 @@ A Python-based OCR service with configurable backends, currently supporting Olla
 - 📊 **Structured Logging** - JSON-formatted logs for production
 - 🧪 **Full Test Coverage** - Comprehensive test suite with pytest
 - 🔍 **Health Checks** - Monitor backend availability
+- 🎯 **Alfred Workflow** - macOS 一键截图 OCR（热键触发，自动复制结果）
 
 ## Quick Start
 
@@ -48,6 +49,44 @@ uv run python src/main.py
 ```
 
 The service will be available at `http://localhost:8000`.
+
+## 🎯 Alfred Workflow (macOS 客户端)
+
+为 macOS 用户提供一键截图 OCR 的 Alfred Workflow。
+
+### 安装
+
+1. 双击 `alfred-workflow/OCR-Screenshot.alfredworkflow` 安装
+2. 在 Alfred Preferences → Workflows 中找到 "OCR Screenshot"
+3. 设置你喜欢的热键（默认推荐：`Cmd+Shift+O`）
+
+### 使用
+
+| 操作 | 说明 |
+|------|------|
+| 热键触发 | 按 `Cmd+Shift+O`（或自定义热键） |
+| 区域截图 | 鼠标选择要识别的屏幕区域 |
+| 自动识别 | 截图自动发送至 OCR 服务 |
+| 结果复制 | 识别结果自动写入剪贴板 |
+
+### 配置
+
+编辑 Workflow 环境变量（右键 Workflow → Edit → 右上角 `[x]` 图标）：
+
+| 变量 | 默认值 | 说明 |
+|------|--------|------|
+| `OCR_API_URL` | `http://localhost:8000/ocr` | OCR 服务地址 |
+
+### 文件结构
+
+```
+alfred-workflow/
+├── OCR-Screenshot.alfredworkflow   # 分发文件（4.8KB）
+├── ocr.sh                          # 核心脚本
+└── icon.png                        # 图标
+```
+
+> **前置要求**: 必须确保 OCR 服务正在运行（本地或 Docker）
 
 ## API Endpoints
 
@@ -174,6 +213,16 @@ uv run ruff format .
 ## Architecture
 
 ```
+                      ┌─────────────────────────────────────┐
+                      │           macOS Client              │
+                      │  ┌─────────────────────────────┐   │
+                      │  │   Alfred Workflow           │   │
+                      │  │   (Cmd+Shift+O → 截图 → OCR) │   │
+                      │  └──────────────┬──────────────┘   │
+                      └─────────────────┼──────────────────┘
+                                        │
+                                        │ HTTP
+                                        ▼
 ┌─────────────┐     ┌─────────────┐     ┌─────────────┐
 │   Client    │────▶│   Docker    │────▶│   Router    │
 └─────────────┘     │  Container  │     └──────┬──────┘
