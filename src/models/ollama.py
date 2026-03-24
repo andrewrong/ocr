@@ -7,6 +7,7 @@ specifically designed for GLM-OCR.
 import base64
 import io
 import logging
+import time
 from typing import Any
 
 import httpx
@@ -102,24 +103,35 @@ class OllamaAdapter(OCRAdapter):
             "stream": False,
         }
 
-        logger.debug(
+        logger.info(
             "Sending OCR request to Ollama",
-            extra={"model": self.model, "prompt": prompt},
+            extra={
+                "model": self.model,
+                "prompt": prompt,
+                "image_size": image.size,
+                "timeout": self.timeout,
+            },
         )
 
-        # Make API request
+        # Make API request and measure time
+        api_start = time.time()
         response = await self.client.post(
             f"{self.base_url}/api/chat",
             json=payload,
         )
+        api_time = time.time() - api_start
         response.raise_for_status()
 
         result = response.json()
         text = result.get("message", {}).get("content", "")
 
-        logger.debug(
-            "Received OCR response",
-            extra={"text_length": len(text)},
+        logger.info(
+            "Received OCR response from Ollama",
+            extra={
+                "text_length": len(text),
+                "api_call_time_sec": round(api_time, 2),
+                "model": self.model,
+            },
         )
 
         return {

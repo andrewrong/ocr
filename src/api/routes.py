@@ -5,6 +5,7 @@ This module defines the FastAPI endpoints for the OCR service.
 
 import io
 import logging
+import time
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
@@ -106,8 +107,19 @@ async def ocr_endpoint(
     try:
         # Read and validate image
         contents = await file.read()
+        original_size = len(contents)
+        
         if not contents:
             raise HTTPException(status_code=400, detail="Empty file")
+        
+        logger.info(
+            "OCR request received",
+            extra={
+                "filename": file.filename,
+                "original_size_mb": round(original_size / (1024 * 1024), 2),
+                "original_size_bytes": original_size,
+            },
+        )
 
         # Load optimization config
         opt_config = Config().optimization
@@ -122,14 +134,19 @@ async def ocr_endpoint(
             )
 
             if optimize_meta["was_resized"] or optimize_meta["was_recompressed"]:
-                logger.debug(
+                logger.info(
                     "Image optimized",
                     extra={
-                        "original_mb": f"{optimize_meta['original_size_mb']:.2f}MB",
-                        "optimized_mb": f"{optimize_meta['optimized_size_mb']:.2f}MB",
-                        "saved": optimize_meta["compression_percent"],
+                        "original_size_mb": round(optimize_meta["original_size_mb"], 2),
+                        "optimized_size_mb": round(optimize_meta["optimized_size_mb"], 2),
+                        "compression_ratio": optimize_meta["compression_percent"],
+                        "was_resized": optimize_meta["was_resized"],
+                        "original_dimensions": optimize_meta.get("original_dimensions"),
+                        "optimized_dimensions": optimize_meta.get("optimized_dimensions"),
                     },
                 )
+            else:
+                logger.info("Image skipped optimization (already optimal)")
         else:
             optimize_meta = {"was_resized": False, "was_recompressed": False}
 
@@ -150,13 +167,24 @@ async def ocr_endpoint(
             },
         )
 
-        # Process with router
+        # Process with router and measure time
+        process_start = time.time()
         result = await router.route(
             image,
             strategy=strategy,
             prompt=prompt,
             format=format,
             language=language,
+        )
+        process_time = time.time() - process_start
+        
+        logger.info(
+            "OCR processing completed",
+            extra={
+                "processing_time_sec": round(process_time, 2),
+                "strategy": strategy,
+                "model": result.model if hasattr(result, "model") else "unknown",
+            },
         )
 
         # Add optimization metadata if image was compressed
