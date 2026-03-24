@@ -115,7 +115,7 @@ async def ocr_endpoint(
         logger.info(
             "OCR request received",
             extra={
-                "filename": file.filename,
+                "file_name": file.filename,
                 "original_size_mb": round(original_size / (1024 * 1024), 2),
                 "original_size_bytes": original_size,
             },
@@ -161,7 +161,7 @@ async def ocr_endpoint(
         logger.debug(
             "Processing OCR request",
             extra={
-                "filename": file.filename,
+                "file_name": file.filename,
                 "strategy": strategy,
                 "format": format,
             },
