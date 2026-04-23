@@ -108,10 +108,10 @@ async def ocr_endpoint(
         # Read and validate image
         contents = await file.read()
         original_size = len(contents)
-        
+
         if not contents:
             raise HTTPException(status_code=400, detail="Empty file")
-        
+
         logger.info(
             "OCR request received",
             extra={
@@ -177,7 +177,7 @@ async def ocr_endpoint(
             language=language,
         )
         process_time = time.time() - process_start
-        
+
         logger.info(
             "OCR processing completed",
             extra={

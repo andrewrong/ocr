@@ -12,6 +12,7 @@ from src.core.router import ModelRouter
 from src.utils.config import (
     BackendsConfig,
     Config,
+    LMStudioConfig,
     OllamaConfig,
     PaddleConfig,
     RouterConfig,
@@ -30,6 +31,7 @@ class TestModelRouterInit:
             service=ServiceConfig(),
             router=RouterConfig(default_strategy="ollama"),
             backends=BackendsConfig(
+                lmstudio=LMStudioConfig(enabled=False),
                 ollama=OllamaConfig(
                     enabled=True,
                     host="localhost",
@@ -62,6 +64,7 @@ class TestModelRouterInit:
             service=ServiceConfig(),
             router=RouterConfig(default_strategy="ollama"),
             backends=BackendsConfig(
+                lmstudio=LMStudioConfig(enabled=False),
                 ollama=OllamaConfig(enabled=False),
                 paddle=PaddleConfig(enabled=False),
                 tesseract=TesseractConfig(enabled=False),
@@ -83,6 +86,7 @@ class TestModelRouterRoute:
             service=ServiceConfig(),
             router=RouterConfig(default_strategy="ollama"),
             backends=BackendsConfig(
+                lmstudio=LMStudioConfig(enabled=False),
                 ollama=OllamaConfig(
                     enabled=True,
                     host="localhost",
@@ -212,6 +216,7 @@ class TestModelRouterSelectAdapter:
             service=ServiceConfig(),
             router=RouterConfig(default_strategy="ollama"),
             backends=BackendsConfig(
+                lmstudio=LMStudioConfig(enabled=False),
                 ollama=OllamaConfig(
                     enabled=True,
                     host="localhost",
@@ -250,6 +255,7 @@ class TestModelRouterHealth:
             service=ServiceConfig(),
             router=RouterConfig(default_strategy="ollama"),
             backends=BackendsConfig(
+                lmstudio=LMStudioConfig(enabled=False),
                 ollama=OllamaConfig(
                     enabled=True,
                     host="localhost",

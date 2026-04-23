@@ -5,11 +5,18 @@ service:
   debug: false
 
 router:
-  default_strategy: "ollama"
+  default_strategy: "lmstudio"
 
 backends:
-  ollama:
+  lmstudio:
     enabled: true
+    host: "localhost"
+    port: 1234
+    model: "glm-ocr"
+    timeout: 60
+
+  ollama:
+    enabled: false
     host: "localhost"
     port: 11434
     model: "glm-ocr"

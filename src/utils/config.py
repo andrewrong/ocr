@@ -37,8 +37,8 @@ class RouterConfig(BaseSettings):
 
     model_config = SettingsConfigDict(env_prefix="OCR_ROUTER_")
 
-    default_strategy: Literal["auto", "fast", "accurate", "ollama"] = Field(
-        default="ollama",
+    default_strategy: Literal["auto", "fast", "accurate", "ollama", "lmstudio"] = Field(
+        default="lmstudio",
         description="Default routing strategy",
     )
 
@@ -57,12 +57,32 @@ class OllamaConfig(BaseSettings):
 
     model_config = SettingsConfigDict(env_prefix="OLLAMA_")
 
-    enabled: bool = Field(default=True, description="Enable Ollama backend")
+    enabled: bool = Field(default=False, description="Enable Ollama backend")
     host: str = Field(default="localhost", description="Ollama host")
     port: int = Field(default=11434, ge=1, le=65535, description="Ollama port")
     model: str = Field(default="glm-ocr", description="Model name")
     timeout: int = Field(default=60, ge=1, description="Request timeout in seconds")
     keep_alive: str = Field(default="5m", description="Keep-alive duration")
+
+
+class LMStudioConfig(BaseSettings):
+    """LM Studio backend configuration.
+
+    Attributes:
+        enabled: Whether this backend is enabled.
+        host: LM Studio server hostname.
+        port: LM Studio server port.
+        model: Model name to use.
+        timeout: Request timeout in seconds.
+    """
+
+    model_config = SettingsConfigDict(env_prefix="LMSTUDIO_")
+
+    enabled: bool = Field(default=True, description="Enable LM Studio backend")
+    host: str = Field(default="localhost", description="LM Studio host")
+    port: int = Field(default=1234, ge=1, le=65535, description="LM Studio port")
+    model: str = Field(default="glm-ocr", description="Model name")
+    timeout: int = Field(default=60, ge=1, description="Request timeout in seconds")
 
 
 class PaddleConfig(BaseSettings):
@@ -101,6 +121,7 @@ class BackendsConfig(BaseSettings):
     """Aggregate backend configurations."""
 
     ollama: OllamaConfig = Field(default_factory=OllamaConfig)
+    lmstudio: LMStudioConfig = Field(default_factory=LMStudioConfig)
     paddle: PaddleConfig = Field(default_factory=PaddleConfig)
     tesseract: TesseractConfig = Field(default_factory=TesseractConfig)
 

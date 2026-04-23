@@ -12,6 +12,7 @@ from PIL import Image
 
 from src.api.schemas import ImageInfo, OCRResultData
 from src.models.base import OCRAdapter
+from src.models.lmstudio import LMStudioAdapter
 from src.models.ollama import OllamaAdapter
 from src.utils.config import Config
 
@@ -60,6 +61,25 @@ class ModelRouter:
         """
         backends = self.config.backends
 
+        # Load LM Studio if enabled
+        if backends.lmstudio.enabled:
+            lmstudio_adapter = LMStudioAdapter(
+                host=backends.lmstudio.host,
+                port=backends.lmstudio.port,
+                model=backends.lmstudio.model,
+                timeout=backends.lmstudio.timeout,
+            )
+            self.adapters["lmstudio"] = lmstudio_adapter
+
+            logger.debug(
+                "Loaded LM Studio adapter",
+                extra={
+                    "host": backends.lmstudio.host,
+                    "port": backends.lmstudio.port,
+                    "model": backends.lmstudio.model,
+                },
+            )
+
         # Load Ollama if enabled
         if backends.ollama.enabled:
             ollama_adapter = OllamaAdapter(
@@ -69,8 +89,6 @@ class ModelRouter:
                 timeout=backends.ollama.timeout,
             )
             self.adapters["ollama"] = ollama_adapter
-            # Map strategy aliases
-            self.adapters["accurate"] = ollama_adapter
 
             logger.debug(
                 "Loaded Ollama adapter",
@@ -80,6 +98,13 @@ class ModelRouter:
                     "model": backends.ollama.model,
                 },
             )
+
+        # Map "accurate" strategy to first available accurate backend
+        # Prefer LM Studio, then Ollama
+        for accurate_backend in ["lmstudio", "ollama"]:
+            if accurate_backend in self.adapters:
+                self.adapters["accurate"] = self.adapters[accurate_backend]
+                break
 
         # Future: Load PaddleOCR if enabled
         if backends.paddle.enabled:
@@ -165,8 +190,8 @@ class ModelRouter:
 
         # If default is "auto", fallback to first available adapter
         if default == "auto" and self.adapters:
-            # Prefer accurate/ollama if available
-            for preferred in ["accurate", "ollama"]:
+            # Prefer accurate/lmstudio/ollama if available
+            for preferred in ["accurate", "lmstudio", "ollama"]:
                 if preferred in self.adapters:
                     return preferred
             return next(iter(self.adapters.keys()))
